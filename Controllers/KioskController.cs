@@ -64,6 +64,21 @@ namespace CarCareTracker.Controllers
             {
                 vehiclesStored.RemoveAll(x => !string.IsNullOrWhiteSpace(x.SoldDate));
             }
+            if (userConfig.HiddenVehicles != null && userConfig.HiddenVehicles.Any())
+            {
+                vehiclesStored.RemoveAll(x => userConfig.HiddenVehicles.Contains(x.Id));
+            }
+            if (userConfig.VehicleOrder != null && userConfig.VehicleOrder.Any())
+            {
+                vehiclesStored = vehiclesStored
+                    .OrderBy(v =>
+                    {
+                        var idx = userConfig.VehicleOrder.IndexOf(v.Id);
+                        return idx == -1 ? int.MaxValue : idx;
+                    })
+                    .ThenBy(v => v.Id)
+                    .ToList();
+            }
             switch (kioskParameters.KioskMode)
             {
                 case KioskMode.Vehicle:

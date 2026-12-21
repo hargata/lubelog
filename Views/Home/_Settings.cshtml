@@ -120,6 +120,9 @@
                 <label class="form-check-label" for="showCalendar">@translator.Translate(userLanguage, "Show Calendar")</label>
             </div>
         </div>
+        <div class="mt-2">
+            <button type="button" onclick="showGarageConfigModal()" class="btn btn-outline-secondary btn-sm"><i class="bi bi-sliders me-2"></i>@translator.Translate(userLanguage, "Manage Garage")</button>
+        </div>
         @if (User.IsInRole(nameof(UserData.IsRootUser)))
         {
             <hr />

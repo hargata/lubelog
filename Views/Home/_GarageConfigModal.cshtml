@@ -1,0 +1,64 @@
+@using CarCareTracker.Helper
+@inject IConfigHelper config
+@inject ITranslationHelper translator
+@model List<Vehicle>
+@{
+    var userConfig = config.GetUserConfig(User);
+    var userLanguage = userConfig.UserLanguage;
+    var hiddenVehicles = userConfig.HiddenVehicles ?? new List<int>();
+}
+<div class="modal-header">
+    <h5 class="modal-title">@translator.Translate(userLanguage, "Manage Garage")</h5>
+    <button type="button" class="btn-close" onclick="hideGarageConfigModal()" aria-label="Close"></button>
+</div>
+<div class="modal-body">
+    @if (Model.Any())
+    {
+        <p class="text-body-secondary small mb-2">@translator.Translate(userLanguage, "Toggle vehicle visibility and drag or use arrows to reorder your garage.")</p>
+        <ul class="list-group lubelog-garage-config-list">
+            @foreach (Vehicle vehicle in Model)
+            {
+                var isHidden = hiddenVehicles.Contains(vehicle.Id);
+                var identifier = StaticHelper.GetVehicleIdentifier(vehicle);
+                <li class="list-group-item d-flex align-items-center justify-content-between" draggable="true" data-vehicle-id="@vehicle.Id" style="cursor: grab;">
+                    <div class="d-flex align-items-center text-truncate me-2">
+                        <i class="bi bi-grip-vertical me-2 text-secondary"></i>
+                        <input class="form-check-input me-2 mt-0 garage-visibility-checkbox" type="checkbox" id="garageVehicleVisible_@vehicle.Id" value="@vehicle.Id" @(isHidden ? "" : "checked")>
+                        <label class="form-check-label text-truncate" for="garageVehicleVisible_@vehicle.Id" style="cursor: pointer;">
+                            <span>@($"{vehicle.Year} {vehicle.Make} {vehicle.Model}")</span>
+                            @if (!string.IsNullOrWhiteSpace(identifier))
+                            {
+                                <small class="text-body-secondary ms-1">(@identifier)</small>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(vehicle.SoldDate))
+                            {
+                                <span class="badge bg-secondary ms-1">@translator.Translate(userLanguage, "SOLD")</span>
+                            }
+                        </label>
+                    </div>
+                    <div class="btn-group btn-group-sm flex-shrink-0">
+                        <button type="button" class="btn btn-outline-secondary" onclick="moveGarageConfigItem(this, -1)" aria-label="Move Up"><i class="bi bi-arrow-up"></i></button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="moveGarageConfigItem(this, 1)" aria-label="Move Down"><i class="bi bi-arrow-down"></i></button>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <div class="text-center text-body-secondary py-3">
+            @translator.Translate(userLanguage, "No Vehicles Available")
+        </div>
+    }
+</div>
+<div class="modal-footer">
+    @if (Model.Any())
+    {
+        <button type="button" class="btn btn-danger me-auto" onclick="resetGarageConfig()">@translator.Translate(userLanguage, "Reset")</button>
+    }
+    <button type="button" class="btn btn-secondary" onclick="hideGarageConfigModal()">@translator.Translate(userLanguage, "Cancel")</button>
+    @if (Model.Any())
+    {
+        <button type="button" class="btn btn-primary" onclick="saveGarageConfig()">@translator.Translate(userLanguage, "Save")</button>
+    }
+</div>

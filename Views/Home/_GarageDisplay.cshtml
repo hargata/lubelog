@@ -8,6 +8,7 @@
     var recordTags = Model.SelectMany(x => x.Tags).Distinct();
     var tagsExist = recordTags.Any();
     var searchExist = userConfig.ShowSearch && Model.Count() > 1;
+    var hiddenVehicleCount = ViewData["HiddenVehicleCount"] as int? ?? 0;
     var renderTopRow = tagsExist || searchExist;
 }
 <div id="garageContainer">
@@ -103,6 +104,14 @@
             </div>
         </div>
     }
+    @if (hiddenVehicleCount > 0)
+    {
+        <div class="d-flex justify-content-end mt-2 mb-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="showGarageConfigModal()">
+                <i class="bi bi-eye-slash me-1"></i>@($"{hiddenVehicleCount} {translator.Translate(userLanguage, "Hidden Vehicles")}")
+            </button>
+        </div>
+    }
 </div>
 <ul class="garage-context-menu dropdown-menu" style="display:none;">
     <li><a class="context-menu-multiple context-menu-select-all dropdown-item" href="#" onclick="selectAllVehicles()"><div class="d-flex justify-content-between"><span class="me-5">@translator.Translate(userLanguage, "Select All")</span><i class="bi bi-check-square"></i></div></a></li>
@@ -111,6 +120,8 @@
     <li><a class="context-menu-multiple dropdown-item" href="#" onclick="sortGarage()"><div class="d-flex justify-content-between"><span class="me-5">@translator.Translate(userLanguage, "Sort")</span><i class="garage-sort-icon bi bi-arrow-down-up"></i></div></a></li>
     <li><a class="context-menu-extra-field dropdown-item" href="#" onclick="showVehicleExtraFields(selectedVehicles)"><div class="d-flex justify-content-between"><span class="me-5">@translator.Translate(userLanguage, "Extra Fields")</span><i class="bi bi-list-ul"></i></div></a></li>
     <li><a class="dropdown-item" href="#" onclick="manageCollaborators(selectedVehicles)"><div class="d-flex justify-content-between"><span class="me-5">@translator.Translate(userLanguage, "Manage Collaborators")</span><i class="bi bi-people"></i></div></a></li>
+    <li><a class="dropdown-item" href="#" onclick="hideVehicles(selectedVehicles)"><div class="d-flex justify-content-between"><span class="me-5">@translator.Translate(userLanguage, "Hide")</span><i class="bi bi-eye-slash"></i></div></a></li>
+    <li><a class="dropdown-item" href="#" onclick="showGarageConfigModal()"><div class="d-flex justify-content-between"><span class="me-5">@translator.Translate(userLanguage, "Manage Garage")</span><i class="bi bi-sliders"></i></div></a></li>
     <li><hr class="context-menu-active-single dropdown-divider"></li>
     <li><h6 class="context-menu-active-single dropdown-header">@translator.Translate(userLanguage, "Navigate To")</h6></li>
     @foreach(ImportMode importMode in userConfig.TabOrder)

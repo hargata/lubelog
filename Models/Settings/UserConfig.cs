@@ -29,6 +29,8 @@
         public bool DisableAutoZoom { get; set; }
         public bool UseGridInMobile { get; set; }
         public List<UserColumnPreference> UserColumnPreferences { get; set; } = new List<UserColumnPreference>();
+        public List<int> HiddenVehicles { get; set; } = new List<int>();
+        public List<int> VehicleOrder { get; set; } = new List<int>();
         public string UserNameHash { get; set; } = string.Empty;
         public string UserPasswordHash { get; set; } = string.Empty;
         public string UserLanguage { get; set; } = "en_US";

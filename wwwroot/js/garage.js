@@ -847,3 +847,118 @@ $(function () {
 function goToAdminPanel() {
     window.location.href = '/Admin';
 }
+// Garage visibility and ordering configuration
+var garageConfigDraggedItem = undefined;
+function showGarageConfigModal() {
+    $.get('/Home/GetGarageConfigModal', function (data) {
+        if (data) {
+            $("#garageConfigModalContent").html(data);
+            $("#garageConfigModal").modal('show');
+            bindGarageConfigReorderEvents();
+        }
+    });
+}
+function hideGarageConfigModal() {
+    $("#garageConfigModal").modal('hide');
+}
+function bindGarageConfigReorderEvents() {
+    $(".lubelog-garage-config-list > li").on('dragstart', function (event) {
+        garageConfigDraggedItem = $(event.target).closest('.list-group-item');
+    });
+    $(".lubelog-garage-config-list > li").on('dragover', function (event) {
+        event.preventDefault();
+        if (garageConfigDraggedItem == undefined) {
+            return;
+        }
+        var targetObj = $(event.target).closest('.list-group-item');
+        if (targetObj.length == 0) {
+            return;
+        }
+        var draggedId = garageConfigDraggedItem.attr('data-vehicle-id');
+        var targetId = targetObj.attr('data-vehicle-id');
+        if (draggedId != targetId) {
+            if (garageConfigDraggedItem.index() < targetObj.index()) {
+                garageConfigDraggedItem.insertAfter(targetObj);
+            } else {
+                garageConfigDraggedItem.insertBefore(targetObj);
+            }
+        }
+    });
+    $(".lubelog-garage-config-list > li").on('dragend', function () {
+        garageConfigDraggedItem = undefined;
+    });
+}
+function moveGarageConfigItem(btn, direction) {
+    var item = $(btn).closest('.list-group-item');
+    if (direction < 0) {
+        var prev = item.prev('.list-group-item');
+        if (prev.length > 0) {
+            item.insertBefore(prev);
+        }
+    } else if (direction > 0) {
+        var next = item.next('.list-group-item');
+        if (next.length > 0) {
+            item.insertAfter(next);
+        }
+    }
+}
+function saveGarageConfig() {
+    var hiddenVehicles = [];
+    var vehicleOrder = [];
+    $(".lubelog-garage-config-list > li").each(function () {
+        var vehicleId = parseInt($(this).attr('data-vehicle-id'));
+        if (!isNaN(vehicleId)) {
+            vehicleOrder.push(vehicleId);
+            if (!$(this).find('.garage-visibility-checkbox').is(':checked')) {
+                hiddenVehicles.push(vehicleId);
+            }
+        }
+    });
+    sloader.show();
+    $.post('/Home/SaveGarageConfig', { hiddenVehicles: hiddenVehicles, vehicleOrder: vehicleOrder }, function (data) {
+        sloader.hide();
+        if (data) {
+            hideGarageConfigModal();
+            if ($("#garage-tab").hasClass('active')) {
+                loadGarage();
+            } else {
+                successToast("Garage Updated");
+            }
+        } else {
+            errorToast(genericErrorMessage());
+        }
+    });
+}
+function resetGarageConfig() {
+    sloader.show();
+    $.post('/Home/SaveGarageConfig', { hiddenVehicles: [], vehicleOrder: [] }, function (data) {
+        sloader.hide();
+        if (data) {
+            hideGarageConfigModal();
+            if ($("#garage-tab").hasClass('active')) {
+                loadGarage();
+            } else {
+                successToast("Garage Updated");
+            }
+        } else {
+            errorToast(genericErrorMessage());
+        }
+    });
+}
+function hideVehicles(vehicleIds) {
+    if (vehicleIds.length == 0) {
+        return;
+    }
+    var parsedIds = vehicleIds.map(x => parseInt(x)).filter(x => !isNaN(x));
+    if (parsedIds.length == 0) {
+        return;
+    }
+    $.post('/Home/HideVehicles', { vehicleIds: parsedIds }, function (data) {
+        if (data) {
+            clearSelectedVehicles();
+            loadGarage();
+        } else {
+            errorToast(genericErrorMessage());
+        }
+    });
+}

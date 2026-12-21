@@ -73,6 +73,25 @@ namespace CarCareTracker.Controllers
             {
                 vehiclesStored = _userLogic.FilterUserVehicles(vehiclesStored, GetUserID());
             }
+            var userConfig = _config.GetUserConfig(User);
+            var hiddenVehicles = userConfig.HiddenVehicles ?? new List<int>();
+            var vehicleOrder = userConfig.VehicleOrder ?? new List<int>();
+            ViewData["HiddenVehicleCount"] = vehiclesStored.Count(x => hiddenVehicles.Contains(x.Id));
+            if (hiddenVehicles.Any())
+            {
+                vehiclesStored.RemoveAll(x => hiddenVehicles.Contains(x.Id));
+            }
+            if (vehicleOrder.Any())
+            {
+                vehiclesStored = vehiclesStored
+                    .OrderBy(v =>
+                    {
+                        var idx = vehicleOrder.IndexOf(v.Id);
+                        return idx == -1 ? int.MaxValue : idx;
+                    })
+                    .ThenBy(v => v.Id)
+                    .ToList();
+            }
             var vehicleViewModels = vehiclesStored.Select(x =>
             {
                 var vehicleVM = new VehicleViewModel
@@ -97,7 +116,6 @@ namespace CarCareTracker.Controllers
                 if (x.DashboardMetrics.Any())
                 {
                     var vehicleRecords = _vehicleLogic.GetVehicleRecords(x.Id);
-                    var userConfig = _config.GetUserConfig(User);
                     var distanceUnit = x.UseHours ? "h" : userConfig.UseMPG ? "mi." : "km";
                     if (vehicleVM.DashboardMetrics.Contains(DashboardMetric.Default))
                     {
@@ -170,7 +188,60 @@ namespace CarCareTracker.Controllers
             var existingConfig = _config.GetUserConfig(User);
             //copy over stuff that persists
             userConfig.UserColumnPreferences = existingConfig.UserColumnPreferences;
+            userConfig.HiddenVehicles = existingConfig.HiddenVehicles;
+            userConfig.VehicleOrder = existingConfig.VehicleOrder;
             var result = _config.SaveUserConfig(User, userConfig);
+            return Json(result);
+        }
+        [HttpGet]
+        public IActionResult GetGarageConfigModal()
+        {
+            var vehiclesStored = _dataAccess.GetVehicles();
+            if (!User.IsInRole(nameof(UserData.IsRootUser)))
+            {
+                vehiclesStored = _userLogic.FilterUserVehicles(vehiclesStored, GetUserID());
+            }
+            var userConfig = _config.GetUserConfig(User);
+            var vehicleOrder = userConfig.VehicleOrder ?? new List<int>();
+            if (vehicleOrder.Any())
+            {
+                vehiclesStored = vehiclesStored
+                    .OrderBy(v =>
+                    {
+                        var idx = vehicleOrder.IndexOf(v.Id);
+                        return idx == -1 ? int.MaxValue : idx;
+                    })
+                    .ThenBy(v => v.Id)
+                    .ToList();
+            }
+            return PartialView("_GarageConfigModal", vehiclesStored);
+        }
+        [HttpPost]
+        public IActionResult SaveGarageConfig(List<int> hiddenVehicles, List<int> vehicleOrder)
+        {
+            var existingConfig = _config.GetUserConfig(User);
+            existingConfig.HiddenVehicles = hiddenVehicles ?? new List<int>();
+            existingConfig.VehicleOrder = vehicleOrder ?? new List<int>();
+            var result = _config.SaveUserConfig(User, existingConfig);
+            return Json(result);
+        }
+        [HttpPost]
+        public IActionResult HideVehicles(List<int> vehicleIds)
+        {
+            if (vehicleIds == null || !vehicleIds.Any())
+            {
+                return Json(false);
+            }
+            var existingConfig = _config.GetUserConfig(User);
+            existingConfig.HiddenVehicles ??= new List<int>();
+            foreach (var vehicleId in vehicleIds)
+            {
+                if (!existingConfig.HiddenVehicles.Contains(vehicleId))
+                {
+                    existingConfig.HiddenVehicles.Add(vehicleId);
+                }
+            }
+            var result = _config.SaveUserConfig(User, existingConfig);
             return Json(result);
         }
         [Authorize(Roles = nameof(UserData.IsRootUser))]
@@ -550,6 +621,21 @@ namespace CarCareTracker.Controllers
             {
                 vehiclesStored.RemoveAll(x => !string.IsNullOrWhiteSpace(x.SoldDate));
             }
+            if (userConfig.HiddenVehicles != null && userConfig.HiddenVehicles.Any())
+            {
+                vehiclesStored.RemoveAll(x => userConfig.HiddenVehicles.Contains(x.Id));
+            }
+            if (userConfig.VehicleOrder != null && userConfig.VehicleOrder.Any())
+            {
+                vehiclesStored = vehiclesStored
+                    .OrderBy(v =>
+                    {
+                        var idx = userConfig.VehicleOrder.IndexOf(v.Id);
+                        return idx == -1 ? int.MaxValue : idx;
+                    })
+                    .ThenBy(v => v.Id)
+                    .ToList();
+            }
             return PartialView("_VehicleSelector", vehiclesStored);
         }
         public IActionResult GetVehicleSelectorOdometer(int vehicleId)
@@ -567,6 +653,21 @@ namespace CarCareTracker.Controllers
             if (userConfig.HideSoldVehicles)
             {
                 vehiclesStored.RemoveAll(x => !string.IsNullOrWhiteSpace(x.SoldDate));
+            }
+            if (userConfig.HiddenVehicles != null && userConfig.HiddenVehicles.Any())
+            {
+                vehiclesStored.RemoveAll(x => userConfig.HiddenVehicles.Contains(x.Id));
+            }
+            if (userConfig.VehicleOrder != null && userConfig.VehicleOrder.Any())
+            {
+                vehiclesStored = vehiclesStored
+                    .OrderBy(v =>
+                    {
+                        var idx = userConfig.VehicleOrder.IndexOf(v.Id);
+                        return idx == -1 ? int.MaxValue : idx;
+                    })
+                    .ThenBy(v => v.Id)
+                    .ToList();
             }
             return PartialView("_VehicleSelectorOdometer", vehiclesStored);
         }
