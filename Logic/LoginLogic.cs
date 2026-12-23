@@ -255,7 +255,7 @@ namespace CarCareTracker.Logic
             _tokenData.DeleteToken(existingToken.Id);
             if (result)
             {
-                return OperationResponse.Succeed("Password resetted, you will be redirected to login page shortly.");
+                return OperationResponse.Succeed("Password reset, you will be redirected to login page shortly.");
             } else
             {
                 return OperationResponse.Failed();

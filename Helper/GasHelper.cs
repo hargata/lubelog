@@ -186,7 +186,7 @@ namespace CarCareTracker.Helper
                         {
                             //if they missed a fuel up, we skip MPG calculation.
                             gasRecordViewModel.MilesPerGallon = 0;
-                            //reset unFactored vars for missed fuel up because the numbers wont be reliable.
+                            //reset unFactored vars for missed fuel up because the numbers won't be reliable.
                             unFactoredConsumption = 0;
                             unFactoredMileage = 0;
                         }

@@ -310,7 +310,7 @@ namespace CarCareTracker.Controllers
             if (!validFuelTypes.Contains(input.FuelType))
             {
                 Response.StatusCode = 400;
-                return Json(OperationResponse.Failed("Input object invalid, Fuel Type must be either Gasoline, Diesel, or Eletric"));
+                return Json(OperationResponse.Failed("Input object invalid, Fuel Type must be either Gasoline, Diesel, or Electric"));
             }
             try
             {
@@ -410,7 +410,7 @@ namespace CarCareTracker.Controllers
             if (!validFuelTypes.Contains(input.FuelType))
             {
                 Response.StatusCode = 400;
-                return Json(OperationResponse.Failed("Input object invalid, Fuel Type must be either Gasoline, Diesel, or Eletric"));
+                return Json(OperationResponse.Failed("Input object invalid, Fuel Type must be either Gasoline, Diesel, or Electric"));
             }
             try
             {

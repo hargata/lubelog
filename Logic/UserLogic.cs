@@ -23,7 +23,7 @@ namespace CarCareTracker.Logic
         bool DeleteUserFromHousehold(int parentUserId, int childUserId);
         bool DeleteAllHouseholdByParentUserId(int parentUserId);
         bool DeleteAllHouseholdByChildUserId(int childUserId);
-        OperationResponse CreateAPIKey(int userId, string keyName, List<HouseholdPermission> permisions);
+        OperationResponse CreateAPIKey(int userId, string keyName, List<HouseholdPermission> permissions);
         List<APIKey> GetAPIKeysByUserId(int userId);
         List<HouseholdPermission> GetAPIKeyPermissions(string apiKey);
         bool DeleteAPIKeyByKeyIdAndUserId(int keyId, int userId);
@@ -296,7 +296,7 @@ namespace CarCareTracker.Logic
             var result = _userHouseholdData.DeleteAllHouseholdRecordsByChildUserId(childUserId);
             return result;
         }
-        public OperationResponse CreateAPIKey(int userId, string keyName, List<HouseholdPermission> permisions)
+        public OperationResponse CreateAPIKey(int userId, string keyName, List<HouseholdPermission> permissions)
         {
             //check if user already has an API key by that name.
             var existingApiKeys = _apiKeyData.GetAPIKeyRecordsByUserId(userId);
@@ -311,7 +311,7 @@ namespace CarCareTracker.Logic
             {
                 UserId = userId,
                 Name = keyName,
-                Permissions = permisions,
+                Permissions = permissions,
                 Key = hashedKey
             };
             var result = _apiKeyData.SaveAPIKey(keyToSave);

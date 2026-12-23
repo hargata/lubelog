@@ -123,7 +123,7 @@ namespace CarCareTracker.Middleware
                             {
                                 if (!_loginLogic.CheckIfUserIsValid(authCookie.UserData.Id))
                                 {
-                                    return AuthenticateResult.Fail("Cookie points to non-existant user.");
+                                    return AuthenticateResult.Fail("Cookie points to non-existent user.");
                                 }
                                 //validate if user is still valid
                                 var appIdentity = new ClaimsIdentity("Custom");
