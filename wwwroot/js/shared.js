@@ -1664,7 +1664,7 @@ function replenishSupplies() {
     });
 }
 function showTableColumns(e, tabName) {
-    //logic for extra field since we dont hardcode the data-column type
+    //logic for extra field since we don't hardcode the data-column type
     var showColumn = $(e).is(':checked');
     var columnName = $(e).attr('data-column-toggle');
     if (showColumn) {
