@@ -59,6 +59,7 @@ namespace CarCareTracker.Controllers
             }
             if (gasRecord.DeletedRequisitionHistory.Any())
             {
+                gasRecord.DeletedRequisitionHistory = ValidateDeletedSupplyUsage(gasRecord.DeletedRequisitionHistory);
                 _vehicleLogic.RestoreSupplyRecordsByUsage(gasRecord.DeletedRequisitionHistory, $"Fuel Record {gasRecord.Date}");
             }
             var convertedRecord = gasRecord.ToGasRecord();
