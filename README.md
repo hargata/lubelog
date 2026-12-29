@@ -12,11 +12,6 @@ Because nobody should have to deal with a homemade spreadsheet or a shoebox full
 
 [Screenshots](/docs/screenshots.md)
 
-## Demo
-Try it out before you download it! The live demo resets every 20 minutes.
-
-[Live Demo](https://demo.lubelogger.com) Login using username "test" and password "1234"
-
 ## Download
 LubeLogger is available as both a Docker Image and a Windows Standalone Executable.
 

@@ -44,6 +44,7 @@ namespace CarCareTracker.Filter
                             if (!_userLogic.UserCanEditVehicle(userId, vehicleId, _permission))
                             {
                                 filterContext.Result = _jsonResponse ? new JsonResult(OperationResponse.Failed("Access Denied")) : new ForbidResult();
+                                filterContext.HttpContext.Response.StatusCode = 403;
                             }
                         }
                         else
@@ -52,17 +53,20 @@ namespace CarCareTracker.Filter
                             {
                                 //user trying to access shop supplies but shop supplies is not enabled by root user.
                                 filterContext.Result = _jsonResponse ? new JsonResult(OperationResponse.Failed("Access Denied")) : new ForbidResult();
+                                filterContext.HttpContext.Response.StatusCode = 403;
                             }
                             else if (!StaticHelper.IsShopSupplyEndpoint(filterContext.RouteData.Values["action"].ToString()))
                             {
                                 //user trying to access any other endpoints using 0 as vehicle id.
                                 filterContext.Result = _jsonResponse ? new JsonResult(OperationResponse.Failed("Access Denied")) : new ForbidResult();
+                                filterContext.HttpContext.Response.StatusCode = 403;
                             }
                         }
                     }
                 } else
                 {
                     filterContext.Result = _jsonResponse ? new JsonResult(OperationResponse.Failed("Access Denied")) : new ForbidResult();
+                    filterContext.HttpContext.Response.StatusCode = 403;
                 }
             }
         }
