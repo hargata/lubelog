@@ -33,7 +33,7 @@ namespace CarCareTracker.Controllers
             {
                 allowedFileExtensionsArray.AddRange(allowedFileExtensions.Split(",").Select(x => x.Trim()));
             }
-            if (allowedFileExtensionsArray.Any() && !allowedFileExtensions.Contains(Path.GetExtension(file.FileName)))
+            if (allowedFileExtensionsArray.Any() && !allowedFileExtensions.Contains(Path.GetExtension(file.FileName).ToLower()))
             {
                 _logger.LogWarning($"User tried to upload attachment with unapproved extension {Path.GetExtension(file.FileName)}");
                 return Json(string.Empty);
@@ -95,7 +95,7 @@ namespace CarCareTracker.Controllers
             foreach (IFormFile fileToUpload in file)
             {
                 //sanitize against list of allowed extensions
-                if (allowedFileExtensionsArray.Any() && !allowedFileExtensions.Contains(Path.GetExtension(fileToUpload.FileName)))
+                if (allowedFileExtensionsArray.Any() && !allowedFileExtensions.Contains(Path.GetExtension(fileToUpload.FileName).ToLower()))
                 {
                     _logger.LogWarning($"User tried to upload attachment with unapproved extension {Path.GetExtension(fileToUpload.FileName)}");
                     continue;
