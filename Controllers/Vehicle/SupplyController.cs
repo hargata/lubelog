@@ -36,6 +36,22 @@ namespace CarCareTracker.Controllers
             }
             return results;
         }
+        private List<SupplyUsageHistory> ValidateDeletedSupplyUsage(List<SupplyUsageHistory> supplyUsage)
+        {
+            List<SupplyUsageHistory> results = new List<SupplyUsageHistory>();
+            foreach (SupplyUsageHistory supply in supplyUsage)
+            {
+                //get supply record.
+                var result = _supplyRecordDataAccess.GetSupplyRecordById(supply.Id);
+                //security check
+                if (result.VehicleId != default && !_userLogic.UserCanEditVehicle(GetUserID(), result.VehicleId, HouseholdPermission.Edit))
+                {
+                    continue;
+                }
+                results.Add(supply);
+            }
+            return results;
+        }
         private List<SupplyUsageHistory> RequisitionSupplyRecordsByUsage(List<SupplyUsage> supplyUsage, DateTime dateRequisitioned, string usageDescription)
         {
             List<SupplyUsageHistory> results = new List<SupplyUsageHistory>();

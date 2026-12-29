@@ -51,6 +51,7 @@ namespace CarCareTracker.Controllers
             }
             if (upgradeRecord.DeletedRequisitionHistory.Any())
             {
+                upgradeRecord.DeletedRequisitionHistory = ValidateDeletedSupplyUsage(upgradeRecord.DeletedRequisitionHistory);
                 _vehicleLogic.RestoreSupplyRecordsByUsage(upgradeRecord.DeletedRequisitionHistory, upgradeRecord.Description);
             }
             //push back any reminders
