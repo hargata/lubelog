@@ -27,6 +27,17 @@ namespace CarCareTracker.Controllers
         [HttpPost]
         public IActionResult HandleFileUpload(IFormFile file)
         {
+            string allowedFileExtensions = StaticHelper.DefaultAllowedSingleFileExtensions;
+            List<string> allowedFileExtensionsArray = new List<string>();
+            if (!string.IsNullOrWhiteSpace(allowedFileExtensions) && allowedFileExtensions.Trim() != "*")
+            {
+                allowedFileExtensionsArray.AddRange(allowedFileExtensions.Split(",").Select(x => x.Trim()));
+            }
+            if (allowedFileExtensionsArray.Any() && !allowedFileExtensions.Contains(Path.GetExtension(file.FileName)))
+            {
+                _logger.LogWarning($"User tried to upload attachment with unapproved extension {Path.GetExtension(file.FileName)}");
+                return Json(string.Empty);
+            }
             var fileName = UploadFile(file);
             return Json(fileName);
         }
