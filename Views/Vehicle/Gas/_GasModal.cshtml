@@ -74,7 +74,7 @@
                         <label for="gasSoc">@translator.Translate(userLanguage, "State of Charge")</label>
                         <div class="dual-range" id="gasSoc" data-min="0" data-max="100">
                             <div class="dual-range-highlight" style="width:@($"{Model.GasRecord.EndingSoc - Model.GasRecord.StartingSoc}%"); left:@($"{Model.GasRecord.StartingSoc}%")"></div>
-                            <input type="range" class="form-range" min="0" max="100" value="@Model.GasRecord.StartingSoc" step="1" oninput="handleDualRangeSlider(this)" data-handle="min">
+                            <input type="range" class="form-range @(Model.GasRecord.StartingSoc >= 98 && Model.GasRecord.EndingSoc >= 100 ? "dual-range-top" : "")" min="0" max="100" value="@Model.GasRecord.StartingSoc" step="1" oninput="handleDualRangeSlider(this)" data-handle="min">
                             <input type="range" class="form-range" min="0" max="100" value="@Model.GasRecord.EndingSoc" step="1" oninput="handleDualRangeSlider(this)" data-handle="max">
                         </div>
                         <div class="dual-range-labels d-flex justify-content-between">

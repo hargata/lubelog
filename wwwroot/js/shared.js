@@ -2300,30 +2300,43 @@ function downloadQR() {
 
 function handleDualRangeSlider(e) {
     let isMinSlider = $(e).attr('data-handle') == 'min';
-    let minSlider = $(e).closest('.dual-range').find('[data-handle="min"]');
-    let maxSlider = $(e).closest('.dual-range').find('[data-handle="max"]');
+    let dualRange = $(e).closest('.dual-range');
+    let minSlider = dualRange.find('[data-handle="min"]');
+    let maxSlider = dualRange.find('[data-handle="max"]');
+    let sliderMin = parseInt(dualRange.attr('data-min')) || 0;
+    let sliderMax = parseInt(dualRange.attr('data-max')) || 100;
     let maxRangeValue = parseInt(maxSlider.val());
     let minRangeValue = parseInt(minSlider.val());
     let rangePadding = 2;
-    let maxRangeLimit = maxRangeValue - rangePadding;
-    let minRangeLimit = minRangeValue + rangePadding;
-    let rangeHighlight = $(e).closest('.dual-range').find('.dual-range-highlight');
+    let maxRangeLimit = Math.max(sliderMin, maxRangeValue - rangePadding);
+    let minRangeLimit = Math.min(sliderMax, minRangeValue + rangePadding);
+    let rangeHighlight = dualRange.find('.dual-range-highlight');
     if (isMinSlider) {
         if (minRangeValue >= maxRangeLimit) {
-            minSlider.val(maxRangeLimit);
+            minRangeValue = maxRangeLimit;
+            minSlider.val(minRangeValue);
         }
         minSlider.addClass('dual-range-top');
         maxSlider.removeClass('dual-range-top');
     } else {
         if (maxRangeValue <= minRangeLimit) {
-            maxSlider.val(minRangeLimit);
+            maxRangeValue = minRangeLimit;
+            maxSlider.val(maxRangeValue);
         }
+        minSlider.removeClass('dual-range-top');
+        maxSlider.addClass('dual-range-top');
+    }
+    // Keep the movable handle on top when both handles are pinned at an extreme.
+    if (maxRangeValue >= sliderMax && minRangeValue >= sliderMax - rangePadding) {
+        minSlider.addClass('dual-range-top');
+        maxSlider.removeClass('dual-range-top');
+    } else if (minRangeValue <= sliderMin && maxRangeValue <= sliderMin + rangePadding) {
         minSlider.removeClass('dual-range-top');
         maxSlider.addClass('dual-range-top');
     }
     //update range highlight
     rangeHighlight.css('left', (minRangeValue + '%'));
-    rangeHighlight.css('width', ((maxRangeValue - minRangeValue) + '%'));
+    rangeHighlight.css('width', (Math.max(0, maxRangeValue - minRangeValue) + '%'));
     //update labels
     let minRangeLabel = $(e).closest('.dual-range-container').find('[data-range-label="min"]');
     let maxRangeLabel = $(e).closest('.dual-range-container').find('[data-range-label="max"]');
